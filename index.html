@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HACKER LEAGUE - BUILD BEYOND</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{ --bg:#0a0e27; --accent:#00ff41; --cyan:#00ffff; }
+  body{
+    font-family:'Courier New',monospace;
+    background:var(--bg);
+    color:var(--accent);
+    overflow-x:hidden;
+  }
+
+  /* --- NAVIGATION --- */
+  nav{
+    position:fixed;top:0;left:0;right:0;
+    background:rgba(10,14,39,0.95);
+    backdrop-filter:blur(10px);
+    padding:0.9rem 1.2rem;
+    z-index:1000;
+    border-bottom:2px solid var(--accent);
+    display:flex;justify-content:center;
+  }
+  .nav-inner{width:100%;max-width:1200px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand img{width:46px;height:46px;object-fit:contain;display:block;filter:drop-shadow(0 6px 20px rgba(0,255,65,0.06));border-radius:8px;background:transparent;}
+  .brand h1{font-size:1rem;margin:0;color:var(--accent);font-weight:700;letter-spacing:1px;}
+  .nav-links{display:flex;gap:12px;align-items:center;}
+  .nav-links a{color:var(--accent);text-decoration:none;padding:.4rem .8rem;border-radius:6px;}
+  .nav-links a:hover{color:var(--cyan);text-shadow:0 0 8px var(--cyan);}
+
+  main{padding:6.5rem 1rem 2rem;max-width:1200px;margin:0 auto;}
+
+  .route{display:none;}
+  .route.active{display:block;}
+
+  .section{margin-top:1.5rem;padding:1rem;border:2px solid rgba(0,255,65,0.06);border-radius:10px;background:rgba(0,255,65,0.02);}
+  h2{color:var(--cyan);margin-bottom:.6rem;}
+  h3{margin-bottom:.4rem;}
+  p{margin-bottom:.5rem;line-height:1.4;}
+
+  /* Video grid */
+  .video-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem;}
+  .video-card iframe{width:100%;height:250px;border:0;}
+
+  /* --- POPUP PREMIUM --- */
+  .popup-overlay {
+    position: fixed;top: 0;left: 0;right: 0;bottom: 0;
+    background: rgba(0,0,0,0.8);
+    display: flex;align-items: center;justify-content: center;
+    z-index: 2000;display: none;
+  }
+  .popup {
+    background:#10142f;border:2px solid var(--accent);border-radius:10px;
+    padding:2rem;width:90%;max-width:400px;text-align:center;
+    box-shadow:0 0 20px rgba(0,255,65,0.2);
+    animation:fadeIn 0.4s ease-in-out;position:relative;
+  }
+  .popup h2{color:var(--cyan);margin-bottom:1rem;}
+  .popup p{margin-bottom:1.5rem;color:#b3ffc1;}
+  .popup button{
+    padding:.8rem 1rem;border:2px solid var(--accent);
+    background:transparent;color:var(--accent);
+    cursor:pointer;border-radius:8px;transition:0.3s;width:100%;font-weight:bold;
+  }
+  .popup button:hover{background:var(--accent);color:#0a0e27;}
+  .popup .close-btn{
+    background:transparent;border:none;color:var(--cyan);
+    position:absolute;top:10px;right:15px;font-size:1.4rem;cursor:pointer;
+  }
+  @keyframes fadeIn{from{transform:scale(0.9);opacity:0;}to{transform:scale(1);opacity:1;}}
+
+  /* --- LOGIN OVERLAY --- */
+  #loginOverlay {
+    position:fixed;top:0;left:0;right:0;bottom:0;
+    background:#000d1a;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    color:var(--accent);z-index:3000;
+  }
+  #loginBox {
+    background:rgba(0,255,65,0.05);
+    border:2px solid var(--accent);
+    border-radius:10px;
+    padding:2rem;
+    width:90%;
+    max-width:360px;
+    text-align:center;
+  }
+  #loginBox h2{color:var(--cyan);margin-bottom:1rem;}
+  #loginBox input{
+    width:100%;
+    padding:0.8rem;
+    border:2px solid var(--accent);
+    border-radius:6px;
+    background:transparent;
+    color:var(--accent);
+    text-align:center;
+    font-size:1rem;
+  }
+  #loginBox button{
+    margin-top:1rem;
+    padding:0.7rem 1rem;
+    width:100%;
+    border:2px solid var(--accent);
+    border-radius:6px;
+    background:transparent;
+    color:var(--accent);
+    cursor:pointer;
+    font-weight:bold;
+  }
+  #loginBox button:hover{
+    background:var(--accent);
+    color:#0a0e27;
+  }
+  #loginError{
+    color:red;
+    margin-top:0.5rem;
+    font-size:0.9rem;
+  }
+</style>
+</head>
+<body>
+
+<!-- ÉCRAN DE MOT DE PASSE -->
+<div id="loginOverlay">
+  <div id="loginBox">
+    <h2>🔒 Accès sécurisé</h2>
+    <p>Veuillez entrer le mot de passe pour accéder à la plateforme.</p>
+    <input type="password" id="passwordInput" placeholder="Mot de passe">
+    <button id="loginBtn">Entrer</button>
+    <div id="loginError"></div>
+  </div>
+</div>
+
+<!-- CONTENU DU SITE -->
+<div id="siteContent" style="display:none;">
+  <nav>
+    <div class="nav-inner">
+      <div class="brand">
+        <img src="https://www.root-me.org/IMG/logo/siteon0.svg?1637496509" alt="Logo Hacker League">
+        <div><h1>HACKER LEAGUE</h1></div>
+      </div>
+      <div class="nav-links">
+        <a href="#" data-route="home">Accueil</a>
+        <a href="#" data-route="formations">Formations</a>
+        <a href="#" data-route="market">Market</a>
+        <a href="#" data-route="contact">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- HOME -->
+    <section id="home" class="route active">
+      <div class="section">
+        <h2>Bienvenue sur Hacker League</h2>
+        <p>Une plateforme rapide, accessible et réaliste pour tester vos compétences en hacking.</p>
+        <p>La root est longue mais la voie est libre. 0x0 Accès visiteur — une communauté ouverte à toutes et tous.</p>
+        <p>Entraînez-vous gratuitement sur des exercices variés et consultez les solutions proposées par les autres membres.</p>
+        <p>Cotisez à l'association en tant que membre et bénéficiez d'un accès contributeur.</p>
+      </div>
+      <div class="section">
+        <h2>Accès Contributeur 0x0</h2>
+        <p>Soyez récompensé pour vos créations et contribuez à la modération et à la relecture des solutions.</p>
+        <p>Bénéficiez des derniers exercices imaginés par les contributeurs et participez à la création et aux tests des nouveaux challenges.</p>
+      </div>
+      <div class="section">
+        <h2>Accès Écoles & Entreprises</h2>
+        <p>Entraînez vos équipes sur des environnements professionnels, suivez leur progression et identifiez de nouveaux talents.</p>
+        <p>Organisez vos CTF lors de vos événements avec <strong>pro.root-me.org</strong>.</p>
+      </div>
+      <div class="section">
+        <h2>Challenges</h2>
+        <p>604 Challenges disponibles : Web - Client, Programmation, Cryptanalyse, Stéganographie, Web - Serveur, Cracking, Réaliste, Réseau, App - Script, App - Système, Forensic.</p>
+      </div>
+      <div class="section">
+        <h2>CTF AllTheDay</h2>
+        <p>178 Environnements Virtuels : Linux, Windows, Android, Java, Python, PHP, MySQL, PostgreSQL, Apache, Nginx.</p>
+      </div>
+      <div class="section">
+        <h2>Solutions</h2>
+        <p>6079 Solutions proposées par la communauté. Chaque challenge est associé à de multiples approches pour apprendre et progresser.</p>
+      </div>
+    </section>
+
+    <!-- FORMATIONS -->
+    <section id="formations" class="route">
+      <div class="section">
+        <h2>Formations</h2>
+        <p>Accédez à nos formations complètes en cybersécurité et hacking éthique.</p>
+        <div id="videos" class="video-grid"></div>
+      </div>
+    </section>
+
+    <!-- MARKET -->
+    <section id="market" class="route">
+      <div class="section">
+        <h2>Market</h2>
+        <p>Découvrez nos gadgets, documents et contenus premium.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:1rem;margin-top:1rem;">
+          <div style="flex:1 1 250px;background:rgba(0,255,65,0.04);border:2px solid var(--accent);border-radius:10px;padding:1rem;text-align:center;">
+            <h3>Gadgets</h3>
+            <p>Outils et accessoires pour hacker éthique et tests pratiques.</p>
+          </div>
+          <div style="flex:1 1 250px;background:rgba(0,255,65,0.04);border:2px solid var(--accent);border-radius:10px;padding:1rem;text-align:center;">
+            <h3>Documents</h3>
+            <p>PDF, guides et tutoriels avancés pour améliorer vos compétences.</p>
+          </div>
+          <div style="flex:1 1 250px;background:rgba(0,255,65,0.04);border:2px solid var(--accent);border-radius:10px;padding:1rem;text-align:center;">
+            <h3>Autres Premium</h3>
+            <p>Contenus exclusifs, accès à des scripts et environnements spéciaux.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="route">
+      <div class="section">
+        <h2>Contact</h2>
+        <p>Contactez-nous : support@hackerleague.org</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- POPUP Premium -->
+  <div id="premiumPopup" class="popup-overlay">
+    <div class="popup">
+      <button class="close-btn" id="closePopup">&times;</button>
+      <h2>Passer en Premium</h2>
+      <p>Accédez à tous les contenus premium, outils et scripts exclusifs pour seulement <strong>1000 CFA</strong>.</p>
+      <a href="https://tonlien-de-paiement.com" target="_blank">
+        <button>Passer en Premium — 1000 CFA</button>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Authentification simple
+  const PASSWORD = "CHARLIE-DELTA-TANGO";
+  const loginOverlay = document.getElementById("loginOverlay");
+  const siteContent = document.getElementById("siteContent");
+  document.getElementById("loginBtn").addEventListener("click", ()=>{
+    const input = document.getElementById("passwordInput").value.trim();
+    if(input === PASSWORD){
+      loginOverlay.style.display="none";
+      siteContent.style.display="block";
+      localStorage.setItem("auth","ok");
+    }else{
+      document.getElementById("loginError").textContent="Mot de passe incorrect.";
+    }
+  });
+  // Auto-login
+  if(localStorage.getItem("auth")==="ok"){
+    loginOverlay.style.display="none";
+    siteContent.style.display="block";
+  }
+
+  // SPA routing
+  function showRoute(name){
+    document.querySelectorAll('.route').forEach(r => r.classList.remove('active'));
+    const el = document.getElementById(name);
+    if(!el) return;
+    el.classList.add('active');
+    if(name === 'formations') loadVideos();
+    if(name === 'market') showPopup();
+  }
+  document.querySelectorAll('[data-route]').forEach(a => a.addEventListener('click', e=>{
+    e.preventDefault();
+    showRoute(a.dataset.route);
+  }));
+
+  // Charger vidéos
+  async function loadVideos(){
+    const videos = [
+      { youtube_id: 'pXRviuL6vMY', title: 'Introduction au Hacking Éthique' },
+      { youtube_id: 'nCgQDjiotG0', title: 'Sécurité Réseau & Pentesting' }
+    ];
+    const container = document.getElementById('videos');
+    container.innerHTML = videos.map(v=>`
+      <div class="video-card">
+        <iframe src="https://www.youtube.com/embed/${v.youtube_id}" allowfullscreen></iframe>
+        <strong>${v.title}</strong>
+      </div>`).join('');
+  }
+
+  // Popup premium
+  const popup = document.getElementById('premiumPopup');
+  const closePopup = document.getElementById('closePopup');
+  function showPopup(){ popup.style.display='flex'; }
+  closePopup.addEventListener('click',()=>popup.style.display='none');
+  window.addEventListener('click',e=>{ if(e.target===popup) popup.style.display='none'; });
+</script>
+</body>
+</html>
